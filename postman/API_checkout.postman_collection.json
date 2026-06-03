@@ -1,0 +1,138 @@
+{
+	"info": {
+		"_postman_id": "9f8b2c1a-3d4e-4f5a-8b6c-1d2e3f4a5b6c",
+		"name": "API Checkout (Laravel)",
+		"description": "Checkout -> Webhook -> Consulta. O id do checkout e salvo automaticamente em {{order_id}}.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "1. Checkout",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('status 201', function () { pm.response.to.have.status(201); });",
+							"var id = pm.response.json().data.id;",
+							"pm.collectionVariables.set('order_id', id);",
+							"console.log('order_id =', id);"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{ "key": "Accept", "value": "application/json" },
+					{ "key": "Content-Type", "value": "application/json" }
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"customer_name\": \"Maria Silva\",\n  \"customer_email\": \"maria@example.com\",\n  \"card_number\": \"4111111111111112\",\n  \"items\": [\n    { \"product_id\": 1, \"quantity\": 2 },\n    { \"product_id\": 3, \"quantity\": 1 }\n  ]\n}",
+					"options": { "raw": { "language": "json" } }
+				},
+				"url": {
+					"raw": "{{base_url}}/api/checkout",
+					"host": ["{{base_url}}"],
+					"path": ["api", "checkout"]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "2. Webhook approved",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('status 200', function () { pm.response.to.have.status(200); });"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{ "key": "Accept", "value": "application/json" },
+					{ "key": "Content-Type", "value": "application/json" }
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"order_id\": {{order_id}},\n  \"status\": \"approved\"\n}",
+					"options": { "raw": { "language": "json" } }
+				},
+				"url": {
+					"raw": "{{base_url}}/api/webhook/payment",
+					"host": ["{{base_url}}"],
+					"path": ["api", "webhook", "payment"]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "3. Webhook declined",
+			"request": {
+				"method": "POST",
+				"header": [
+					{ "key": "Accept", "value": "application/json" },
+					{ "key": "Content-Type", "value": "application/json" }
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"order_id\": {{order_id}},\n  \"status\": \"declined\"\n}",
+					"options": { "raw": { "language": "json" } }
+				},
+				"url": {
+					"raw": "{{base_url}}/api/webhook/payment",
+					"host": ["{{base_url}}"],
+					"path": ["api", "webhook", "payment"]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "4. Consultar pedido",
+			"request": {
+				"method": "GET",
+				"header": [
+					{ "key": "Accept", "value": "application/json" }
+				],
+				"url": {
+					"raw": "{{base_url}}/api/orders/{{order_id}}",
+					"host": ["{{base_url}}"],
+					"path": ["api", "orders", "{{order_id}}"]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "5. Checkout invalido (422)",
+			"request": {
+				"method": "POST",
+				"header": [
+					{ "key": "Accept", "value": "application/json" },
+					{ "key": "Content-Type", "value": "application/json" }
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"items\": []\n}",
+					"options": { "raw": { "language": "json" } }
+				},
+				"url": {
+					"raw": "{{base_url}}/api/checkout",
+					"host": ["{{base_url}}"],
+					"path": ["api", "checkout"]
+				}
+			},
+			"response": []
+		}
+	],
+	"variable": [
+		{ "key": "base_url", "value": "http://localhost" },
+		{ "key": "order_id", "value": "" }
+	]
+}
